@@ -18,8 +18,8 @@ app = FastAPI(
 )
 
 
-app.include_router(rooms_router)
-app.include_router(students_router)
+app.include_router(rooms_router, prefix='/api/v1')
+app.include_router(students_router, prefix='/api/v1')
 
 data = app.openapi()
 

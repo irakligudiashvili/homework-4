@@ -1,7 +1,7 @@
-from fastapi import APIRouter, HTTPException, status, Body
+from fastapi import APIRouter, HTTPException, status, Body, Query
 from models import Student
 from storage import students, rooms
-from typing import List
+from typing import List, Optional
 
 
 router = APIRouter(prefix="/students")
@@ -19,7 +19,10 @@ Retrieves a list of all students currently stored
 - None
 
 ## Query Parameters
-- None
+- page: integer - Page number, starting from 1
+- limit: integer - Number of students per page (max 100)
+- search: string - Search students by name (case-insensitive)
+- room_id: integer - Filter students by assigned room
 
 ## Request Body
 - None
@@ -34,10 +37,15 @@ Retrieves a list of all students currently stored
             "description": "Students retrieved",
             "content": {
                 "application/json": {
-                    "example": [
-                        {"id": 1, "name": "John", "room_id": 1},
-                        {"id": 2, "name": "Jane", "room_id": 2}
-                    ]
+                    "example": {
+                        "page": 1,
+                        "limit": 2,
+                        "total": 5,
+                        "students": [
+                            {"id": 1, "name": "John", "room_id": 1},
+                            {"id": 2, "name": "Jane", "room_id": 2}
+                        ]
+                    }
                 }
             }
         },
@@ -53,18 +61,56 @@ Retrieves a list of all students currently stored
         }
     }
 )
-def get_students():
-    if not students:
+def get_students(
+    page: int = Query(
+        1,
+        ge=1,
+        description="Page number, starting from 1"
+    ),
+    limit: int = Query(
+        10,
+        ge=1,
+        le=100,
+        description="Number of students per page"
+    ),
+    search: Optional[str] = Query(
+        None,
+        description="Search students by name"
+    ),
+    room_id: Optional[int] = Query(
+        None,
+        description="Search students by room ID"
+    )
+):
+    filtered = students
+
+    if search:
+        filtered = [s for s in filtered if search.lower() in s["name"].lower()]
+
+    if room_id is not None:
+        filtered = [s for s in filtered if s.get("room_id" == room_id)]
+
+    if not filtered:
         raise HTTPException(
             status_code=404,
             detail="No students found"
         )
 
-    return students
+    total = len(filtered)
+    start = (page - 1) * limit
+    end = start + limit
+    paginated_students = filtered[start:end]
+
+    return {
+        "page": page,
+        "limit": limit,
+        "total": total,
+        "students": paginated_students
+    }
 
 
 @router.get(
-    "/{student_id}",
+    "/{student_id}/",
     response_model=Student,
     summary="Get specific student",
     description="""
@@ -200,7 +246,7 @@ def create_student(student: Student):
 
 
 @router.delete(
-    "/{student_id}",
+    "/{student_id}/",
     response_model=Student,
     summary="Delete a student",
     description="""

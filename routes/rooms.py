@@ -1,7 +1,7 @@
-from fastapi import APIRouter, HTTPException, status, Body
+from fastapi import APIRouter, HTTPException, status, Body, Query
 from models import Room, Student
 from storage import students, rooms
-from typing import List
+from typing import List, Optional
 
 
 router = APIRouter(prefix="/rooms")
@@ -34,10 +34,14 @@ Retrieves a list of all rooms currently stored
             "description": "Rooms retrieved",
             "content": {
                 "application/json": {
-                    "example": [
-                        {"id": 1, "name": "Math Class"},
-                        {"id": 2, "name": "History Class"}
-                    ]
+                    "example": {
+                        "page": 1,
+                        "limit": 2,
+                        "total": 1,
+                        "rooms": [
+                            {"id": 2, "name": "History Class"}
+                        ]
+                    }
                 }
             }
         },
@@ -53,18 +57,62 @@ Retrieves a list of all rooms currently stored
         }
     }
 )
-def get_rooms():
-    if not rooms:
+def get_rooms(
+    page: int = Query(
+        1,
+        ge=1,
+        description="Page number"
+    ),
+    limit: int = Query(
+        10,
+        ge=1,
+        le=100,
+        description="Number of rooms per page"
+    ),
+    search: Optional[str] = Query(
+        None,
+        description="Search rooms by name"
+    ),
+    min_id: Optional[int] = Query(
+        None,
+        description="Filter rooms with id >= min_id"
+    ),
+    max_id: Optional[int] = Query(
+        None,
+        description="Filter rooms with id <= max_id"
+    )
+):
+    filtered = rooms
+
+    if search:
+        filtered = [r for r in filtered if search.lower() in r.name.lower()]
+
+    if min_id is not None:
+        filtered = [r for r in filtered if r.id >= min_id]
+    if max_id is not None:
+        filtered = [r for r in filtered if r.id <= max_id]
+
+    if not filtered:
         raise HTTPException(
             status_code=404,
             detail="No rooms found"
         )
 
-    return rooms
+    total = len(filtered)
+    start = (page - 1) * limit
+    end = start + limit
+    paginated_rooms = filtered[start:end]
+
+    return {
+        "page": page,
+        "limit": limit,
+        "total": total,
+        "rooms": paginated_rooms
+    }
 
 
 @router.get(
-    "/{room_id}",
+    "/{room_id}/",
     response_model=Room,
     summary="Get specific room",
     description="""
@@ -178,7 +226,7 @@ def create_room(room: Room):
 
 
 @router.delete(
-    "/{room_id}",
+    "/{room_id}/",
     response_model=Room,
     summary="Delete a room",
     description="""
@@ -235,7 +283,7 @@ def delete_room(room_id: int):
 
 
 @router.patch(
-    "/{room_id}/rename",
+    "/{room_id}/rename/",
     response_model=Room,
     summary="Rename a room",
     description="""
@@ -310,7 +358,7 @@ def rename_room(room_id: int, new_name: str = Body(...)):
 
 
 @router.get(
-    "/{room_id}/students",
+    "/{room_id}/students/",
     response_model=List[Student],
     summary="Get students in specific room",
     description="""

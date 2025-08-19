@@ -6,36 +6,120 @@
         "version": "1.0.0"
     },
     "paths": {
-        "/rooms/": {
+        "/api/v1/rooms/": {
             "get": {
                 "tags": [
                     "Rooms"
                 ],
                 "summary": "Get all rooms",
                 "description": "## Endpoint Description\nRetrieves a list of all rooms currently stored\n\n## Path Parameters\n- None\n\n## Query Parameters\n- None\n\n## Request Body\n- None\n\n## Response\n- **200 OK**: Returns a JSON array of all rooms\n- **404 Not Found**: No rooms exist in the system",
-                "operationId": "get_rooms_rooms__get",
+                "operationId": "get_rooms_api_v1_rooms__get",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Page number",
+                            "default": 1,
+                            "title": "Page"
+                        },
+                        "description": "Page number"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100,
+                            "minimum": 1,
+                            "description": "Number of rooms per page",
+                            "default": 10,
+                            "title": "Limit"
+                        },
+                        "description": "Number of rooms per page"
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Search rooms by name",
+                            "title": "Search"
+                        },
+                        "description": "Search rooms by name"
+                    },
+                    {
+                        "name": "min_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Filter rooms with id >= min_id",
+                            "title": "Min Id"
+                        },
+                        "description": "Filter rooms with id >= min_id"
+                    },
+                    {
+                        "name": "max_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Filter rooms with id <= max_id",
+                            "title": "Max Id"
+                        },
+                        "description": "Filter rooms with id <= max_id"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Rooms retrieved",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "array",
                                     "items": {
                                         "$ref": "#/components/schemas/Room"
                                     },
-                                    "type": "array",
-                                    "title": "Response Get Rooms Rooms  Get"
+                                    "title": "Response Get Rooms Api V1 Rooms  Get"
                                 },
-                                "example": [
-                                    {
-                                        "id": 1,
-                                        "name": "Math Class"
-                                    },
-                                    {
-                                        "id": 2,
-                                        "name": "History Class"
-                                    }
-                                ]
+                                "example": {
+                                    "page": 1,
+                                    "limit": 2,
+                                    "total": 1,
+                                    "rooms": [
+                                        {
+                                            "id": 2,
+                                            "name": "History Class"
+                                        }
+                                    ]
+                                }
                             }
                         }
                     },
@@ -48,6 +132,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
                     }
                 }
             },
@@ -57,16 +151,16 @@
                 ],
                 "summary": "Create a new room",
                 "description": "## Endpoint Description\nCreate and add a new  room with a unique ID\n\n## Path Parameters\n- None\n\n## Query Parameters\n- None\n\n## Request Body\n- Room - Json object containing:\n    - id: integer\n    - name: string\n\n## Responses\n- **201 Created**: Room successfully created\n- **400 Bad Request**: Room with given ID already exists",
-                "operationId": "create_room_rooms__post",
+                "operationId": "create_room_api_v1_rooms__post",
                 "requestBody": {
+                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/Room"
                             }
                         }
-                    },
-                    "required": true
+                    }
                 },
                 "responses": {
                     "201": {
@@ -106,14 +200,14 @@
                 }
             }
         },
-        "/rooms/{room_id}": {
+        "/api/v1/rooms/{room_id}/": {
             "get": {
                 "tags": [
                     "Rooms"
                 ],
                 "summary": "Get specific room",
                 "description": "## Endpoint Description\nRetrieves the details of a specific room by ID\n\n## Path Parameters\n- room_id: integer - ID of the room to retrieve\n\n## Query Parameters\n- None\n\n## Request Body\n- None\n\n## Responses\n- **200 OK**: Returns JSON with room's id and name\n- **404 Not Found**: Student with given ID doesn't exist",
-                "operationId": "get_room_rooms__room_id__get",
+                "operationId": "get_room_api_v1_rooms__room_id___get",
                 "parameters": [
                     {
                         "name": "room_id",
@@ -168,7 +262,7 @@
                 ],
                 "summary": "Delete a room",
                 "description": "## Endpoint Description\nDelete an existing room by its ID and return its details\n\n## Path Parameters\n- room_id: integer - ID of the room to delete\n\n## Query Parameters\n- None\n\n## Request Body\n- None\n\n## Responses\n- **200 OK**: Returns deleted room's details\n- **404 Not Found**: Student with given ID doesn't exist",
-                "operationId": "delete_room_rooms__room_id__delete",
+                "operationId": "delete_room_api_v1_rooms__room_id___delete",
                 "parameters": [
                     {
                         "name": "room_id",
@@ -218,14 +312,14 @@
                 }
             }
         },
-        "/rooms/{room_id}/rename": {
+        "/api/v1/rooms/{room_id}/rename/": {
             "patch": {
                 "tags": [
                     "Rooms"
                 ],
                 "summary": "Rename a room",
                 "description": "## Endpoint Description\nUpdate the name of an existing room by ID.\nNew name must be different from the current one.\n\n## Path Parameters\n- room_id: integer - ID of the room to rename\n\n## Query Parameters\n- None\n\n## Request Body\n- new_name: string - New name for the room\n\n## Responses\n- **200 OK**: Returns room with updated name\n- **400 Bad Request**: Room name is identical to current name\n- **404 Not Found**: Room with given ID doesn't exist",
-                "operationId": "rename_room_rooms__room_id__rename_patch",
+                "operationId": "rename_room_api_v1_rooms__room_id__rename__patch",
                 "parameters": [
                     {
                         "name": "room_id",
@@ -296,7 +390,7 @@
                 }
             }
         },
-        "/rooms/{room_id}/students": {
+        "/api/v1/rooms/{room_id}/students/": {
             "get": {
                 "tags": [
                     "Students",
@@ -304,7 +398,7 @@
                 ],
                 "summary": "Get students in specific room",
                 "description": "## Endpoint Description\nRetrieve all students assigned ot the room by its ID\n\n## Path Parameters\n- room_id: integer - ID of the room to fetch students from\n\n## Query Parameters\n- None\n\n## Request Body\n- None\n\n## Responses\n- **200 OK**: Returns a JSON array array of all students in the room\n- **404 Not Found**: Room with given ID doesn't exist or has no students",
-                "operationId": "get_students_from_room_rooms__room_id__students_get",
+                "operationId": "get_students_from_room_api_v1_rooms__room_id__students__get",
                 "parameters": [
                     {
                         "name": "room_id",
@@ -326,7 +420,7 @@
                                     "items": {
                                         "$ref": "#/components/schemas/Student"
                                     },
-                                    "title": "Response Get Students From Room Rooms  Room Id  Students Get"
+                                    "title": "Response Get Students From Room Api V1 Rooms  Room Id  Students  Get"
                                 },
                                 "example": [
                                     {
@@ -366,38 +460,108 @@
                 }
             }
         },
-        "/students/": {
+        "/api/v1/students/": {
             "get": {
                 "tags": [
                     "Students"
                 ],
                 "summary": "Get all students",
-                "description": "## Endpoint Description\nRetrieves a list of all students currently stored\n\n## Path Parameters\n- None\n\n## Query Parameters\n- None\n\n## Request Body\n- None\n\n## Responses\n- **200 OK**: Returns JSON array of all students\n- **404 Not Found**: No students exist in the system",
-                "operationId": "get_students_students__get",
+                "description": "## Endpoint Description\nRetrieves a list of all students currently stored\n\n## Path Parameters\n- None\n\n## Query Parameters\n- page: integer - Page number, starting from 1\n- limit: integer - Number of students per page (max 100)\n- search: string - Search students by name (case-insensitive)\n- room_id: integer - Filter students by assigned room\n\n## Request Body\n- None\n\n## Responses\n- **200 OK**: Returns JSON array of all students\n- **404 Not Found**: No students exist in the system",
+                "operationId": "get_students_api_v1_students__get",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Page number, starting from 1",
+                            "default": 1,
+                            "title": "Page"
+                        },
+                        "description": "Page number, starting from 1"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100,
+                            "minimum": 1,
+                            "description": "Number of students per page",
+                            "default": 10,
+                            "title": "Limit"
+                        },
+                        "description": "Number of students per page"
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Search students by name",
+                            "title": "Search"
+                        },
+                        "description": "Search students by name"
+                    },
+                    {
+                        "name": "room_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Search students by room ID",
+                            "title": "Room Id"
+                        },
+                        "description": "Search students by room ID"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Students retrieved",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "array",
                                     "items": {
                                         "$ref": "#/components/schemas/Student"
                                     },
-                                    "type": "array",
-                                    "title": "Response Get Students Students  Get"
+                                    "title": "Response Get Students Api V1 Students  Get"
                                 },
-                                "example": [
-                                    {
-                                        "id": 1,
-                                        "name": "John",
-                                        "room_id": 1
-                                    },
-                                    {
-                                        "id": 2,
-                                        "name": "Jane",
-                                        "room_id": 2
-                                    }
-                                ]
+                                "example": {
+                                    "page": 1,
+                                    "limit": 2,
+                                    "total": 5,
+                                    "students": [
+                                        {
+                                            "id": 1,
+                                            "name": "John",
+                                            "room_id": 1
+                                        },
+                                        {
+                                            "id": 2,
+                                            "name": "Jane",
+                                            "room_id": 2
+                                        }
+                                    ]
+                                }
                             }
                         }
                     },
@@ -410,6 +574,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
                     }
                 }
             },
@@ -419,16 +593,16 @@
                 ],
                 "summary": "Create a new student",
                 "description": "## Endpoint Description\nCreate and add a new student with a unique ID and assign to an existing room\n\n## Path Parameters\n- None\n\n## Query Parameters\n- None\n\n## Request Body\n- Student - Json object containing:\n    - id: integer\n    - name: string\n    - room_id: integer\n\n## Responses\n- **201 Created**: Student successfully created\n- **400 Bad Request**: Student with same ID already exists\n- **404 Not Found**: Room with given ID doesn't exist",
-                "operationId": "create_student_students__post",
+                "operationId": "create_student_api_v1_students__post",
                 "requestBody": {
+                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/Student"
                             }
                         }
-                    },
-                    "required": true
+                    }
                 },
                 "responses": {
                     "201": {
@@ -479,14 +653,14 @@
                 }
             }
         },
-        "/students/{student_id}": {
+        "/api/v1/students/{student_id}/": {
             "get": {
                 "tags": [
                     "Students"
                 ],
                 "summary": "Get specific student",
                 "description": "## Endpoint Description\nRetrieves the details of a specific student by ID\n\n## Path Parameters\n- student_id: integer - ID of the student to retrieve\n\n## Query Parameters\n- None\n\n## Request Body\n- None\n\n## Responses\n- **200 OK**: Returns JSON with student's id, name and room_id\n- **404 Not Found**: Student with given ID doesn't exist",
-                "operationId": "get_student_students__student_id__get",
+                "operationId": "get_student_api_v1_students__student_id___get",
                 "parameters": [
                     {
                         "name": "student_id",
@@ -542,7 +716,7 @@
                 ],
                 "summary": "Delete a student",
                 "description": "## Endpoint Description\nDelete an existing student by ID and return its details\n\n## Path Parameters\n- student_id: integer - ID of the student to retrieve\n\n## Query Parameters\n- None\n\n## Request Body\n- None\n\n## Responses\n- **200 OK**: Returns deleted student's details\n- **404 Not Found**: Student with given ID doesn't exist",
-                "operationId": "delete_student_students__student_id__delete",
+                "operationId": "delete_student_api_v1_students__student_id___delete",
                 "parameters": [
                     {
                         "name": "student_id",
@@ -593,14 +767,14 @@
                 }
             }
         },
-        "/students/{student_id}/rename/": {
+        "/api/v1/students/{student_id}/rename/": {
             "patch": {
                 "tags": [
                     "Students"
                 ],
                 "summary": "Rename student",
                 "description": "## Endpoint Description\nUpdate the name of an existing student by ID. \nNew name must be different from the current one.\n\n## Path Parameters\n- student_id: integer - ID of the student to rename\n\n## Query Parameters\n- None\n\n## Request Body\n- new_name: string - New name for the student\n\n## Responses\n- **200 OK**: Returns student with updated name\n- **400 Bad Request**: New name is identical to current name\n- **404 Not Found**: Student with given ID doesn't exist",
-                "operationId": "rename_student_students__student_id__rename__patch",
+                "operationId": "rename_student_api_v1_students__student_id__rename__patch",
                 "parameters": [
                     {
                         "name": "student_id",
@@ -667,7 +841,7 @@
                 }
             }
         },
-        "/students/{student_id}/move/": {
+        "/api/v1/students/{student_id}/move/": {
             "patch": {
                 "tags": [
                     "Students",
@@ -675,7 +849,7 @@
                 ],
                 "summary": "Move student to another room",
                 "description": "## Endpoint Description\nMove an existing student to another existing room by IDs\n\n## Path Parameters\n- student_id: integer - ID of the student to move\n\n## Query Parameters\n- None\n\n## Request Body\n- room_id: integer - ID of the room to move the student into\n\n## Responses\n- **200 OK**: Returns student after moving to new room\n- **400 Bad Request**: Student is already in the specified room\n- **404 Not Found**: Student or room with given ID doesn't exist",
-                "operationId": "move_student_students__student_id__move__patch",
+                "operationId": "move_student_api_v1_students__student_id__move__patch",
                 "parameters": [
                     {
                         "name": "student_id",
